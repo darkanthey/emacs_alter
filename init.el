@@ -50,11 +50,6 @@
 (when (display-graphic-p)
    (setq x-select-request-type '(UTF8_STRING COMPOUND_TEXT TEXT STRING)))
 
-;; Set system-type
-(defvar linux-p (eq system-type 'gnu/linux) "True if using Linux, nil otherwise")
-(defvar macosx-p (eq system-type 'darwin) "True if using Mac OS X, nil otherwise")
-(defvar mswindows-p (eq system-type 'windows-nt) "True if using windows, nil otherwise")
-
 
 ;; Don't ask about killing process buffers on shutdown
 ;; https://emacs.stackexchange.com/questions/14509/kill-process-buffer-without-confirmation

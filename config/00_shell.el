@@ -13,8 +13,7 @@
 
 
 (use-package vterm-toggle
-  :bind (("C-c d" . vterm-toggle)
-         ("C-c n" . vterm-toggle-forward)))
+  :bind (("C-c d" . vterm-toggle)))
 
 
 (use-package direnv
@@ -22,8 +21,7 @@
 
 
 (use-package exec-path-from-shell
-  :disabled
-  :if macosx-p
+  :if (daemonp)
   :config (exec-path-from-shell-initialize))
 
 

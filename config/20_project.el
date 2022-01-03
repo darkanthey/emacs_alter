@@ -27,8 +27,9 @@
   :bind (("M-x" . counsel-M-x)
          ("M-y" . counsel-yank-pop)
          ("C-x f" . counsel-find-file)
-	     ("C-c a" . counsel-ag)
-	     ("C-c r" . counsel-recentf)
+         ("C-c r" . counsel-rg)
+         ("C-c a" . counsel-ag)
+         ("C-c q" . counsel-recentf)
          ("C-c v" . counsel-switch-buffer-other-window)
          ("C-c h" . counsel-command-history)
          :map ivy-minibuffer-map
@@ -48,8 +49,7 @@
   (ivy-use-virtual-buffers)
   (ivy-use-selectable-prompt)
   :config (ivy-mode)
-  :bind (("C-c C-r" . ivy-resume)
-         ("C-x b" . ivy-switch-buffer)
+  :bind (("C-x b" . ivy-switch-buffer)
          ("C-c s" . swiper-thing-at-point)
          ("C-s" . swiper)))
 

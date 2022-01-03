@@ -108,50 +108,6 @@
   :bind (([remap list-buffers] . bufler-list)
 	 ("C-M-j" . bufler-switch-buffer)
          ("C-M-k" . bufler-workspace-frame-set)))
-  ;; :config
-  ;; (bufler-defgroups
-  ;;   (group
-  ;;    ;; Subgroup collecting all named workspaces.
-  ;;    (auto-workspace))
-  ;;   (group
-  ;;    (group-or "Chat"
-  ;; 	       (mode-match "Telega" (rx bos "telega-root-mode"))
-  ;; 	       (mode-match "Telega" (rx bos "telega-chat-mode"))))
-  ;;   (group
-  ;;    ;; Subgroup collecting all `help-mode' and `info-mode' buffers.
-  ;;    (group-or "*Help/Info*"
-  ;;              (mode-match "*Help*" (rx bos "help-"))
-  ;;              (mode-match "*Info*" (rx bos "info-"))))
-  ;;   (group
-  ;;    ;; Subgroup collecting all special buffers (i.e. ones that are not
-  ;;    ;; file-backed), except `magit-status-mode' buffers (which are allowed to fall
-  ;;    ;; through to other groups, so they end up grouped with their project buffers).
-  ;;    (group-and "*Special*"
-  ;; 		(lambda (buffer)
-  ;;                 (unless (or (funcall (mode-match "Magit" (rx bos "magit-status")) buffer)
-  ;;                             (funcall (mode-match "Dired" (rx bos "dired")) buffer)
-  ;;                             (funcall (auto-file) buffer))
-  ;;                   "*Special*")))
-  ;;    (group
-  ;;     ;; Subgroup collecting these "special special" buffers
-  ;;     ;; separately for convenience.
-  ;;     (name-match "**Special**"
-  ;;                 (rx bos "*" (or "Messages" "Warnings" "scratch" "Backtrace") "*")))
-  ;;    (group
-  ;;     ;; Subgroup collecting all other Magit buffers, grouped by directory.
-  ;;     (mode-match "*Magit* (non-status)" (rx bos (or "magit" "forge") "-"))
-  ;;     (auto-directory))
-  ;;    ;; Remaining special buffers are grouped automatically by mode.
-  ;;    (auto-mode))
-  ;;   (group
-  ;;    ;; Subgroup collecting buffers in a projectile project.
-  ;;    (auto-projectile))
-  ;;   (group
-  ;;    ;; Subgroup collecting buffers in a version-control project,
-  ;;    ;; grouping them by directory.
-  ;;    (auto-project))
-  ;;   ;; Group remaining buffers by directory, then major mode.
-  ;;   (auto-directory)
-  ;;   (auto-mode)))
+
 
 ;;; 9999_visual.el ends here

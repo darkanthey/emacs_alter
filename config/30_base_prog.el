@@ -3,10 +3,10 @@
 ;;; Code:
 
 
-;; (add-hook 'prog-mode-hook
-;;           (lambda ()
-;;             (add-hook 'before-save-hook
-;;                       #'delete-trailing-whitespace)))
+(add-hook 'prog-mode-hook
+          (lambda ()
+            (add-hook 'before-save-hook
+                      #'delete-trailing-whitespace)))
 
 
 (setq-default python-indent 4
@@ -18,7 +18,7 @@
 
 (use-package whitespace
   :straight nil
-  :custom ((whitespace-style '(face trailing))
+  :custom ((whitespace-style '(face trailing spaces indentation))
            (backward-delete-char-untabify-method 'hungry)
            (tab-always-indent 'complete))
   :hook ((prog-mode . whitespace-mode)

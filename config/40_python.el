@@ -3,6 +3,11 @@
 ;;; Code:
 
 
+(use-package buftra
+  :defer
+  :after python-mode
+  :straight (:host github :repo "darkanthey/buftra.el"))
+
 
 (use-package django-mode
   :disabled
@@ -22,7 +27,7 @@
     (dap-python-executable "python")    ;; Same as above.
     (dap-python-debugger 'debugpy)
     :config
-    (require 'dap-python)))
+    (require 'dap-python))
 
 
   (use-package lsp-pyright
@@ -31,7 +36,7 @@
 
   (use-package py-pyment
     :defer
-    :straight (:host github :repo "humitos/py-cmd-buffer.el")
+    :straight (:host github :repo "darkanthey/py-cmd-buffer.el")
     :bind ("C-c d" . py-pyment-buffer)
     :config (setq py-pyment-options '("--output=google")))
 )
@@ -47,29 +52,23 @@
   :after python-mode)
 
 
-(use-package buftra
-  :defer
-  :after python-mode
-  :straight (:host github :repo "humitos/buftra.el"))
-
-
 (use-package py-isort
   :defer
-  :straight (:host github :repo "humitos/py-cmd-buffer.el")
+  :straight (:host github :repo "darkanthey/py-cmd-buffer.el")
   :hook (python-mode . py-isort-enable-on-save)
   :config (setq py-isort-options '("-l=100" "--profile=black")))
 
 
 (use-package py-autoflake
   :defer
-  :straight (:host github :repo "humitos/py-cmd-buffer.el")
+  :straight (:host github :repo "darkanthey/py-cmd-buffer.el")
   :hook (python-mode . py-autoflake-enable-on-save)
   :config (setq py-autoflake-options '("--expand-star-imports")))
 
 
 (use-package py-docformatter
   :defer
-  :straight (:host github :repo "humitos/py-cmd-buffer.el")
+  :straight (:host github :repo "darkanthey/py-cmd-buffer.el")
   :hook (python-mode . py-docformatter-enable-on-save)
   :config (setq py-docformatter-options '("--wrap-summaries=120" "--pre-summary-newline")))
 
