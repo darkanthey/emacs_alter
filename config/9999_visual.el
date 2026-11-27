@@ -1,113 +1,93 @@
-﻿;;; .emacs --- My emacs ui config -*- lexical-binding: t; -*-
+;;; .emacs --- My emacs ui config -*- lexical-binding: t; -*-
 ;;; Commentary:
 ;;; Code:
 
 
-;; Themes
-(use-package tango-dark
-  :straight nil
+;; Theme
+(use-package modus-themes
   :defer
-  :init (load-theme 'tango-dark t))
+  :init (load-theme 'modus-vivendi t))
 
 
-(use-package jbeans-theme
-  :disabled
-  :defer
-  :init (load-theme 'jbeans t))
-
-
-(use-package powerline
-  :config (powerline-center-theme))
-
-
-;; --- End Themes ---
+;; Mode line: LSP/flycheck status, git branch, Python venv, nerd-icons.
+(use-package doom-modeline
+  :demand
+  :custom
+  (doom-modeline-height 28)
+  (doom-modeline-buffer-file-name-style 'relative-from-project)
+  (doom-modeline-env-version t)
+  :init (doom-modeline-mode 1))
 
 
 ;; optional if you want which-key integration
 (use-package which-key
+  :straight nil                         ; built into Emacs 30+
   :delight
   :config (which-key-mode))
 
 
 (use-package rainbow-delimiters
   :delight
-  :config
-  (show-paren-mode)
-  (electric-pair-mode)
   :hook (prog-mode . rainbow-delimiters-mode))
 
 
 (use-package rainbow-mode
   :delight
-  :config (setq rainbow-x-colors nil)
   :hook (prog-mode . rainbow-mode))
 
 
-(use-package linum-off
-  :hook (find-file . my-find-file-check-make-large-file-read-only-hook)
-  :config
-  (global-linum-mode)
-
-  (defun my-find-file-check-make-large-file-read-only-hook ()
-    "If a file is over a given size, turn off nlinum and font-lock-mode."
-    (if (> (buffer-size) (* 1024 1024))
-        (progn (linum-mode -1)
-               (font-lock-mode -1)))))
+;; Built-in line numbers (replaces obsolete linum + linum-off).
+(use-package display-line-numbers
+  :straight nil
+  :hook ((prog-mode text-mode conf-mode) . display-line-numbers-mode)
+  :init
+  (defun my-large-file-lighten ()
+    "For files over 1 MB, turn off line numbers and font-lock."
+    (when (> (buffer-size) (* 1024 1024))
+      (display-line-numbers-mode -1)
+      (font-lock-mode -1)))
+  ;; Must run after the mode hooks above, so use `after-change-major-mode-hook'.
+  (add-hook 'after-change-major-mode-hook #'my-large-file-lighten))
 
 
 (use-package ibuffer
-  :disabled
   :bind (([remap list-buffers] . ibuffer))
-  :config
-  (setq ibuffer-expert t)
-  (setq ibuffer-fontification-alist
-        (append '((1 (eq major-mode 'python-mode) font-lock-string-face)
-                  (1 (eq major-mode 'fundamental-mode) green-face)
-                  (1 (member major-mode '(shell-mode sh-mode shell-script-mode))
-                     font-lock-function-name-face))
-                ibuffer-fontification-alist))
-  (setq ibuffer-saved-filter-groups
-    '(("home"
-       ("Python" (mode . python-mode))
-       ("Haskell" (mode . haskell-mode))
-       ("ELisp" (mode . emacs-lisp-mode))
-       ("Org" (or (mode . org-mode)
-                  (filename . "OrgMode")))
-       ("Web Dev" (or (mode . html-mode)
-                      (mode . css-mode)
-                      (mode . js2-mode)
-                      (mode . web-mode)
-                      (mode . ng2-mode)
-                      (mode . jinja2-mode)))
-       ("Magit" (name . "\magit"))
-       ("Dired" (mode . dired-mode))
-       ("Email" (or (mode . notmuch-hello-mode)
-                    (mode . notmuch-show-mode)
-                    (mode . notmuch-search-mode)))
-       ("Telega" (or (mode . telega-root-mode)
-                     (mode . telega-chat-mode)))
-       ("IRC" (mode . rcirc))
-       ("Help" (or (name . "\*Help\*")
-                   (name . "\*Apropos\*")
-                   (name . "\*info\*"))))))
+  :hook (ibuffer . (lambda ()
+                     (ibuffer-auto-mode 1)
+                     (ibuffer-projectile-set-filter-groups)))
+  :custom
+  (ibuffer-default-sorting-mode 'alphabetic)
+  (ibuffer-show-empty-filter-groups nil)
+  (ibuffer-expert t))
 
 
-     (add-hook 'ibuffer-mode-hook
-       '(lambda () (ibuffer-switch-to-saved-filter-groups "home")))
-     (setq ibuffer-show-empty-filter-groups nil)
-     (setq ibuffer-expert t)
-     (add-hook 'ibuffer-mode-hook
-       '(lambda ()
-         (ibuffer-auto-mode 1)
-         (ibuffer-switch-to-saved-filter-groups "home")))
-  )
+(use-package ibuffer-projectile
+  :after ibuffer)
 
 
-(use-package bufler
-  :after ivy
-  :bind (([remap list-buffers] . bufler-list)
-	 ("C-M-j" . bufler-switch-buffer)
-         ("C-M-k" . bufler-workspace-frame-set)))
+(use-package popper
+  :bind (("M-'"   . popper-toggle-latest)
+         ("C-M-'" . popper-toggle-type))
+  :custom
+  (popper-display-function #'display-buffer-pop-up-window)
+  (popper-reference-buffers
+   '("\\*Telega Root\\*"
+     telega-root-mode
+     telega-chat-mode))
+  :init
+  (popper-mode t))
+
+
+;; Icons come straight from the Nerd Font already in use (Hack Nerd Font),
+;; so no extra icon fonts are needed and they work in a terminal too.
+(use-package nerd-icons
+  :custom (nerd-icons-font-family "Hack Nerd Font"))
+
+
+(use-package nerd-icons-dired
+  :delight
+  :hook (dired-mode . nerd-icons-dired-mode))
+
 
 
 ;;; 9999_visual.el ends here

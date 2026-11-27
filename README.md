@@ -10,7 +10,12 @@ cd ~
 git clone --recursive https://github.com/aiguofer/.emacs.d.git
 ```
 
-## Python
+### For MacOS
+```bash
+brew reinstall emacs-plus@31 --with-modern-icon --with-compress-install --with-xwidgets --skip-cask-deps
+```
+
+## Python dependencies
 
 ### Python env: Install pyenv to manage python environments
 
@@ -20,36 +25,50 @@ curl -L https://raw.githubusercontent.com/yyuu/pyenv-installer/master/bin/pyenv-
 
 ### Install python dependencies for `lsp`.
 
+### Pyenv init step
+
 ```bash
-npm install -g pyright
+pyenv install 3.11
+pyenv global 3.11
+pyenv virtualenv 3.11 myproject
+pyenv local myproject
 ```
 
-### Python dependencies
+### Pipx base tools
 
 ```bash
-$ python3 -m venv ~/.env
-$ source ~/.env/bin/activate
-(env) $ pip install pipx
-(env) $ pipx install pipx
-(env) $ pipx ensurepath
-(env) $ deactivate
+pipx ensurepath
 
-source ~/.zprofile
 pipx install black
-pipx install flake8
 pipx install ipython
-pipx inject --include-apps --include-deps ipython jupyter
-pipx inject --include-apps --include-deps ipython jupyterlab
-pipx inject --include-apps --include-deps ipython jupytext
 pipx runpip ipython install diskcache
 pipx inject --include-apps ipython sshtunnel
-pipx install isort
-pipx install mypy
-pipx install pylint
+pipx install yapf
 pipx install docformatter
 pipx install pyment
 pipx install proselint
-pipx install "python-language-server[all]"
+pipx install 'python-lsp-server[all]'
+pipx install pyright
+pipx install ruff
+pipx install ruff-lsp
+
+# Mypy
+pip install mypy
+pipx install django-stubs[compatible-mypy]
+pipx inject mypy types-certifi types-python-dateutil types-python-slugify types-pytz types-redis types-requests types-setuptools types-simplejson types-six django-types djangorestframework-types
+pipx inject pyright types-certifi types-python-dateutil types-python-slugify types-pytz types-redis types-requests types-setuptools types-simplejson types-six django-types djangorestframework-types
+pipx inject ruff types-certifi types-python-dateutil types-python-slugify types-pytz types-redis types-requests types-setuptools types-simplejson types-six django-types djangorestframework-types
+```
+
+## GO dependencies
+
+### Install GO dependencies for `lsp`.
+
+```bash
+go install golang.org/x/tools/gopls@latest
+go install github.com/fatih/gomodifytags@latest
+brew install delve
+brew install golangci-lint
 ```
 
 ## JavaScript
@@ -69,3 +88,6 @@ npm install -g tide prettier js-beautify vmd eslint eslint-plugin-angular
 ```
 
 Install `ag`, see https://github.com/ggreer/the_silver_searcher#installing
+
+Install `telega`
+sudo rm -rf build ; mkdir build ; cd build ; cmake .. ; cmake --build . ; sudo make install

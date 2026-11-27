@@ -1,4 +1,4 @@
-﻿;;; .emacs --- My emacs git config -*- lexical-binding: t; -*-
+;;; .emacs --- My emacs git config -*- lexical-binding: t; -*-
 ;;; Commentary:
 ;;; Code:
 
@@ -8,19 +8,16 @@
   :bind (("C-x g" . magit-status)))
 
 
-(use-package libgit
-  :defer)
-
-
-(use-package magit-libgit
-  :defer
-  :after (magit libgit)
-  :config (libgit-load))
-
-
-(use-package git-gutter
-  :defer
-  :config (global-git-gutter-mode))
+;; Changed-lines markers in the fringe (replaces git-gutter); refreshes
+;; after magit operations and shows changes in dired too.
+(use-package diff-hl
+  :demand
+  :hook ((magit-pre-refresh . diff-hl-magit-pre-refresh)
+         (magit-post-refresh . diff-hl-magit-post-refresh)
+         (dired-mode . diff-hl-dired-mode))
+  :config
+  (global-diff-hl-mode)
+  (diff-hl-flydiff-mode))
 
 
 (use-package magit-filenotify

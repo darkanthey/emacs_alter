@@ -1,4 +1,4 @@
-﻿;;; .emacs --- My emacs system config -*- lexical-binding: t; -*-
+;;; .emacs --- My emacs system config -*- lexical-binding: t; -*-
 ;;; Commentary:
 ;;; Code:
 
@@ -10,7 +10,7 @@
 
 
 (use-package writegood-mode
-  :bind ("C-c g" . writegood-mode)
+  :bind ("C-x C-g" . writegood-mode)
   :config (add-to-list 'writegood-weasel-words "actionable"))
 
 
@@ -32,9 +32,11 @@
 (use-package conf-mode
   :mode (("\\.conf\\'" . conf-mode)
          ("\\.cfg\\'" . conf-mode)
-         ("\\.*rc\\'" . conf-mode)
          ("\\.ssh/config\\'" . conf-mode)
-         ("\\.ini\\'" . conf-mode)))
+         ("\\.ini\\'" . conf-mode))
+  ;; Other dotfiles ending in "rc" (.npmrc, .curlrc...).  Appended, so
+  ;; specific rules (sh-mode for .bashrc/.zshrc) still win.
+  :init (add-to-list 'auto-mode-alist '("/\\.[^/]*rc\\'" . conf-mode) t))
 
 
 (use-package daemons
@@ -42,20 +44,29 @@
   :commands daemons)
 
 
-(use-package systemd
+(use-package docker
   :defer)
+
+
+(use-package terraform-mode
+  :defer
+  :hook (terraform-mode . terraform-format-on-save-mode))
 
 
 (use-package files
   :straight nil
-  :config
-  (setq backup-directory-alist
-        `((".*" . ,temporary-file-directory)))
-  (setq auto-save-file-name-transforms
-        `((".*" ,temporary-file-directory t))))
+  ;; Backups: see `backup-directory-alist' in init.el (kept, versioned).
+  :custom
+  (auto-save-file-name-transforms
+   `((".*" ,temporary-file-directory t))))
 
 
-(use-package dired-hacks
+(use-package dired-filter
+  :defer
+  :config (define-key dired-mode-map (kbd "C-x c") dired-filter-map))
+
+
+(use-package dired-subtree
   :defer)
 
 

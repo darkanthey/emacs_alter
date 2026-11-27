@@ -1,32 +1,43 @@
-﻿;;; .emacs --- My emacs shell config -*- lexical-binding: t; -*-
+;;; .emacs --- My emacs shell config -*- lexical-binding: t; -*-
 ;;; Commentary:
 ;;; Code:
 
 
-;; Use bash.. zsh causes slowness in projectile: https://github.com/syl20bnr/spacemacs/issues/4207
-;; Also elpy bug: https://github.com/jorgenschaefer/elpy/issues/1001
-;; (setq shell-file-name "/bin/bash")
+;; GUI Emacs on macOS starts with a minimal PATH (and the login shell is
+;; nushell, so exec-path-from-shell is off).  Prepend our dirs so they win
+;; over /usr/bin; `~' is expanded because subprocesses don't expand it.
+(dolist (dir (reverse '("~/.local/bin" "/opt/homebrew/bin" "/usr/local/bin")))
+  (let ((dir (expand-file-name dir)))
+    (setq exec-path (cons dir (delete dir exec-path)))
+    (setenv "PATH" (string-join
+                    (cons dir (delete dir (split-string (or (getenv "PATH") "")
+                                                        path-separator t)))
+                    path-separator))))
 
 
 (use-package vterm
   :defer)
 
 
-(use-package vterm-toggle
-  :bind (("C-c d" . vterm-toggle)))
-
-
-(use-package direnv
-  :config (direnv-mode))
-
-
-(use-package exec-path-from-shell
-  :if (daemonp)
-  :config (exec-path-from-shell-initialize))
-
-
-(use-package sudo-edit
+(use-package multi-vterm
   :defer)
+
+
+(use-package vterm-toggle
+  :bind (("C-x z" . vterm-toggle)))
+
+
+(use-package eshell-toggle
+  :custom
+  (eshell-toggle-size-fraction 3)
+  (eshell-toggle-use-projectile-root t)
+  (eshell-toggle-run-command nil)
+  :bind (("C-x e" . eshell-toggle)))
+
+
+(use-package envrc
+  :delight
+  :config (envrc-global-mode))
 
 
 (use-package sh-mode
@@ -38,13 +49,6 @@
          ("bash_completion$" . sh-mode)
          ("\\.zsh" . sh-mode)
          ("runcoms/[a-zA-Z]+$" . sh-mode)))
-
-
-(use-package tramp
-  :defer
-  :config
-  (setq tramp-default-method "ssh")
-  (with-eval-after-load 'tramp '(setenv "SHELL" "/bin/bash")))
 
 
 ;;; 00_shell.el ends here
