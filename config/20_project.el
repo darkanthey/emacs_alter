@@ -58,18 +58,16 @@
   :custom
   (vertico-posframe-poshandler #'posframe-poshandler-frame-center)
   (vertico-posframe-parameters '((left-fringe . 8) (right-fringe . 8)))
-  ;; Popup everywhere except commands whose live preview needs the buffer
-  ;; visible; those use the normal minibuffer at the bottom.
+  ;; Popup everywhere except search commands whose live preview needs the
+  ;; buffer visible: those show results in a right side panel (40% width),
+  ;; so the code keeps its full height.
   ;; Don't enable `vertico-posframe-mode' globally: multiform toggles it.
   ;; If the popup is hijacked, see `share-child-frame' in 30_base_prog.el.
   (vertico-multiform-commands
-   '((consult-line (:not posframe))
-     (consult-ripgrep (:not posframe))
-     (consult-git-grep (:not posframe))
-     (consult-grep (:not posframe))
-     (consult-ag (:not posframe))
-     (consult-imenu (:not posframe))
-     (consult-outline (:not posframe))
+   '(("\\`consult-\\(?:line\\|ripgrep\\|git-grep\\|grep\\|ag\\|imenu\\|outline\\)\\'"
+      buffer
+      (vertico-buffer-display-action
+       . (display-buffer-in-side-window (side . right) (window-width . 0.4))))
      (t posframe)))
   :config (vertico-multiform-mode 1))
 
@@ -156,6 +154,12 @@
 (use-package embark-consult
   :after (embark consult)
   :hook (embark-collect-mode . consult-preview-at-point-mode))
+
+
+;; Edit search results in place: C-c r (ripgrep) -> C-c C-e (export to a
+;; grep buffer) -> C-c C-p (edit) -> change lines -> C-c C-c (apply to files).
+(use-package wgrep
+  :custom (wgrep-auto-save-buffer t))
 
 
 ;; --- Corfu ---

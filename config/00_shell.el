@@ -6,7 +6,9 @@
 ;; GUI Emacs on macOS starts with a minimal PATH (and the login shell is
 ;; nushell, so exec-path-from-shell is off).  Prepend our dirs so they win
 ;; over /usr/bin; `~' is expanded because subprocesses don't expand it.
-(dolist (dir (reverse '("~/.local/bin" "/opt/homebrew/bin" "/usr/local/bin")))
+;; ~/.local/share/go/bin is GOBIN: gopls, gomodifytags (`go install').
+(dolist (dir (reverse '("~/.local/bin" "~/.local/share/go/bin"
+                        "/opt/homebrew/bin" "/usr/local/bin")))
   (let ((dir (expand-file-name dir)))
     (setq exec-path (cons dir (delete dir exec-path)))
     (setenv "PATH" (string-join
@@ -15,7 +17,9 @@
                     path-separator))))
 
 
+;; Native module is built by hand (see README), link it into the build dir.
 (use-package vterm
+  :straight (:files (:defaults "vterm-module.so"))
   :defer)
 
 

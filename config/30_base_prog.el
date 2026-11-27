@@ -21,26 +21,31 @@
          (text-mode . whitespace-mode)))
 
 
-;; API keys live in auth-source (~/.authinfo or ~/.authinfo.gpg), never here:
-;;   machine generativelanguage.googleapis.com login apikey password <key>
-;;   machine api.groq.com login apikey password <key>
+;; AI chat (Claude).  API key lives in auth-source, never here:
+;;   ~/.authinfo(.gpg): machine api.anthropic.com login apikey password <key>
 (use-package gptel
-  :init
-  ;; Both backends show up in the gptel menu; Groq is the default.
-  (gptel-make-gemini "Gemini"
-    :stream t
-    :key #'gptel-api-key-from-auth-source)
-  (setq gptel-model 'llama-3.3-70b-versatile
-        gptel-backend (gptel-make-openai "Groq"
-                        :host "api.groq.com"
-                        :endpoint "/openai/v1/chat/completions"
+  :custom
+  ;; Current Claude models reject `temperature'; don't send it.
+  (gptel-temperature nil)
+  :config
+  (setq gptel-model 'claude-opus-5-5
+        gptel-backend (gptel-make-anthropic "Claude"
                         :stream t
                         :key #'gptel-api-key-from-auth-source
-                        :models '(llama-3.3-70b-versatile
-                                  deepseek-r1-distill-llama-70b
-                                  mistral-saba-24b
-                                  llama-3.1-8b-instant
-                                  gemma-7b-it))))
+                        :models '(claude-opus-5-5
+                                  claude-sonnet-5-5
+                                  claude-haiku-5-5))))
+
+
+;; Claude Code (CLI) inside Emacs, in a vterm buffer.
+;; C-c c c start/switch, C-c c s send region/command, C-c c t toggle window,
+;; C-c c m menu with everything else.
+(use-package claude-code
+  :straight (:host github :repo "stevemolitor/claude-code.el"
+             :branch "main" :files ("*.el" (:exclude "images/*")))
+  :bind-keymap ("C-c c" . claude-code-command-map)
+  :custom (claude-code-terminal-backend 'vterm)
+  :config (claude-code-mode))
 
 
 (use-package hideshow
@@ -91,6 +96,38 @@
                  (add-hook 'before-save-hook #'lsp-organize-imports t t))
         (remove-hook 'before-save-hook #'lsp-format-buffer t)
         (remove-hook 'before-save-hook #'lsp-organize-imports t)))))
+
+
+;; emacs-lsp-booster (github.com/blahgeek/emacs-lsp-booster): a proxy that
+;; turns server JSON into Elisp bytecode, which Emacs reads much faster.
+;; Only kicks in when the binary is on PATH and lsp-mode was built with
+;; plists (LSP_USE_PLISTS in early-init.el).  After changing either, rebuild:
+;;   M-: (dolist (p '("lsp-mode" "lsp-ui" "consult-lsp" "dap-mode"
+;;                    "lsp-treemacs" "lsp-docker")) (straight-rebuild-package p))
+;; and delete ~/.emacs.d/eln-cache/*/lsp-*.eln, dap-*.eln, consult-lsp-*.eln.
+(with-eval-after-load 'lsp-mode
+  (defun my/lsp-booster--json-parse (old-fn &rest args)
+    "Read bytecode from emacs-lsp-booster, else parse JSON."
+    (or (when (eq (following-char) ?#)
+          (let ((bytecode (read (current-buffer))))
+            (when (byte-code-function-p bytecode)
+              (funcall bytecode))))
+        (apply old-fn args)))
+  (advice-add 'json-parse-buffer :around #'my/lsp-booster--json-parse)
+
+  (defun my/lsp-booster--command (old-fn cmd &optional test?)
+    "Run the LSP server CMD through emacs-lsp-booster when possible."
+    (let ((result (funcall old-fn cmd test?)))
+      (if (and (not test?)
+               (not (file-remote-p default-directory))
+               lsp-use-plists
+               (executable-find "emacs-lsp-booster"))
+          (progn
+            (when-let* ((full (executable-find (car result))))
+              (setcar result full))
+            (cons "emacs-lsp-booster" result))
+        result)))
+  (advice-add 'lsp-resolve-final-command :around #'my/lsp-booster--command))
 
 
 (use-package lsp-ui
