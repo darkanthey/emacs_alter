@@ -11,6 +11,17 @@
 ;; it rebuild lsp-mode and its dependents (see 30_base_prog.el).
 (setenv "LSP_USE_PLISTS" "true")
 
+;; Frame look, set before the first frame is drawn: no flicker of the
+;; toolbar/menu, no resize when the font is applied.
+(setq default-frame-alist
+      '((font . "Hack Nerd Font 24")
+        (menu-bar-lines . 0)
+        (tool-bar-lines . 0)
+        (vertical-scroll-bars . nil)
+        (horizontal-scroll-bars . nil)))
+(setq initial-frame-alist '((fullscreen . maximized)))
+(setq frame-inhibit-implied-resize t)
+
 ;; No GC during startup; gcmh (init.el) takes over once it loads.
 (setq gc-cons-threshold most-positive-fixnum)
 

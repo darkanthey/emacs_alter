@@ -4,9 +4,7 @@
 
 (setq debug-on-error nil)
 
-;; Font settings
-(add-to-list 'default-frame-alist
-             '(font . "Hack Nerd Font 24"))
+;; Font, fullscreen and hidden bars are set in early-init.el.
 (set-face-attribute 'mode-line nil :font "Hack Nerd Font 18")
 
 (setq my-font-list
@@ -25,9 +23,10 @@
 (global-set-key (kbd "C-c w") #'my-set-frame-font)
 
 
-;; Native comp
-(setq native-comp-speed 3)
-(setq comp-async-report-warnings-errors nil)
+;; Native comp.  Speed 2 is the safe default: speed 3 lets calls inside a
+;; file bypass advice (e.g. the lsp-booster advice in 30_base_prog.el).
+(setq native-comp-speed 2)
+(setq native-comp-async-report-warnings-errors 'silent)
 
 
 (setq user-full-name "Andrew Grytsenko")
@@ -43,13 +42,8 @@
 (load custom-file 'noerror 'nomessage)
 
 
-;; Use UTF8 everywhere, see https://thraxys.wordpress.com/2016/01/13/utf-8-in-emacs-everywhere-forever/
-(setq locale-coding-system 'utf-8)
-(set-terminal-coding-system 'utf-8)
-(set-keyboard-coding-system 'utf-8)
-(set-selection-coding-system 'utf-8)
-(set-default-coding-systems 'utf-8)
-(set-language-environment 'utf-8)
+;; UTF-8 everywhere (sets terminal, keyboard, selection, file defaults).
+(set-language-environment "UTF-8")
 (prefer-coding-system 'utf-8)
 
 
@@ -58,13 +52,7 @@
 (setq kill-buffer-query-functions (delq 'process-kill-buffer-query-function kill-buffer-query-functions))
 
 (display-time)
-(menu-bar-mode -1)
-(tool-bar-mode -1)
-(scroll-bar-mode -1)
 (electric-pair-mode 1)
-
-(custom-set-variables
- '(initial-frame-alist (quote ((fullscreen . maximized)))))
 
 (setq inhibit-startup-screen t)
 (setq ring-bell-function 'ignore)
@@ -83,17 +71,22 @@
 (setq warning-minimum-level :error)
 ;; Disabled: straight.el bug (advice arity mismatch) breaks flycheck
 (setq straight-fix-flycheck nil)
+;; Ship with Emacs at the same versions as on ELPA: don't clone them again
+;; when a package lists them as dependencies.  (transient is not here:
+;; magit needs a newer one than the built-in.)
+(setq straight-built-in-pseudo-packages
+      '(emacs nadvice python image-mode eldoc project xref seq bind-key))
 
 
 (defvar bootstrap-version)
 ;; Bootstrap `straight.el'
 (let ((bootstrap-file
        (expand-file-name "straight/repos/straight.el/bootstrap.el" user-emacs-directory))
-      (bootstrap-version 5))
+      (bootstrap-version 7))
   (unless (file-exists-p bootstrap-file)
     (with-current-buffer
         (url-retrieve-synchronously
-         "https://raw.githubusercontent.com/raxod502/straight.el/develop/install.el"
+         "https://raw.githubusercontent.com/radian-software/straight.el/develop/install.el"
          'silent 'inhibit-cookies)
       (goto-char (point-max))
       (eval-print-last-sexp)))
@@ -163,7 +156,8 @@
   :config (global-auto-revert-mode))
 
 
-(use-package bind-key)
+(use-package bind-key
+  :straight nil)                        ; built into Emacs 29+
 
 
 (use-package keyfreq
@@ -195,18 +189,18 @@
   :config (setq vundo-glyph-alist vundo-unicode-symbols))
 
 
+;; H-w h/j/k/l move between windows, H-w H/J/K/L swap buffers with the
+;; neighbour (replaces windswap).
 (use-package windmove
+  :straight nil
   :bind (("H-w j" . windmove-down)
          ("H-w k" . windmove-up)
          ("H-w h" . windmove-left)
-         ("H-w l" . windmove-right)))
-
-
-(use-package windswap
-  :bind (("H-w J" . windswap-down)
-         ("H-w K" . windswap-up)
-         ("H-w H" . windswap-left)
-         ("H-w L" . windswap-right)))
+         ("H-w l" . windmove-right)
+         ("H-w J" . windmove-swap-states-down)
+         ("H-w K" . windmove-swap-states-up)
+         ("H-w H" . windmove-swap-states-left)
+         ("H-w L" . windmove-swap-states-right)))
 
 
 (use-package window
@@ -231,14 +225,18 @@
          ("C-c i c" . avy-copy-line)))
 
 
-(use-package goto-last-change
-  :bind (("C-;" . goto-last-change)))
+;; Jump through recent edit positions (C-; back, C-: forward).
+(use-package goto-chg
+  :bind (("C-;" . goto-last-change)
+         ("C-:" . goto-last-change-reverse)))
 
 
-(use-package highlight-symbol
-  :bind (("<f3>" . highlight-symbol-next)
-         ("<C-f3>" . highlight-symbol-at-point)
-         ("<S-f3>" . highlight-symbol-prev)))
+;; C-F3 highlight/unhighlight symbol at point, F3 / S-F3 jump between
+;; its occurrences.
+(use-package symbol-overlay
+  :bind (("<f3>" . symbol-overlay-jump-next)
+         ("<C-f3>" . symbol-overlay-put)
+         ("<S-f3>" . symbol-overlay-jump-prev)))
 
 
 ;; dumb-jump works as an xref backend: xref asks LSP first and falls back to

@@ -145,7 +145,6 @@
   (lsp-ui-peek-enable t)
   (lsp-ui-sideline-enable t)
   (lsp-ui-imenu-enable t)
-  (lsp-ui-flycheck-enable t)
   :config
   ;; Emacs 31+: `display-buffer-in-child-frame' reuses any child frame
   ;; whose `share-child-frame' matches (nil = nil), so lsp-ui-doc hijacked
@@ -178,6 +177,10 @@
 (use-package flycheck
   :demand
   :delight (flycheck-mode " ∱")
+  ;; Next / previous error; the message is shown by lsp-ui-sideline and in
+  ;; the echo area (replaces flycheck-tip).
+  :bind (("s-k" . flycheck-next-error)
+         ("s-j" . flycheck-previous-error))
   :config
     (global-flycheck-mode)
     (add-to-list 'flycheck-checkers 'proselint)
@@ -233,11 +236,6 @@
 (use-package flycheck-color-mode-line
   :after flycheck
   :hook (flycheck-mode . flycheck-color-mode-line-mode))
-
-
-(use-package flycheck-tip
-  :bind (("s-k" . error-tip-cycle-dwim)
-         ("s-j" . error-tip-cycle-dwim-reverse)))
 
 
 (use-package yasnippet

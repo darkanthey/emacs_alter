@@ -20,11 +20,6 @@
   (diff-hl-flydiff-mode))
 
 
-(use-package magit-filenotify
-  :commands (magit-filenotify-mode)
-  :hook (magit-status-mode . magit-filenotify-mode))
-
-
 (use-package git-timemachine
   :defer)
 

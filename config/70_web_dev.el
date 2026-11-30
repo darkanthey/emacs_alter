@@ -44,14 +44,16 @@
 
 
 (use-package cc-mode
-  :hook ((c-initialization . make-CR-do-indent)
-         (c-mode-common . c-mode-common-hook))
+  :straight nil
+  :hook ((c-initialization . my/c-ret-indents)
+         (c-mode-common . my/c-auto-hungry))
   :config
-  (defun make-CR-do-indent ()
-    (define-key c-mode-base-map "\C-m" 'c-context-line-break))
+  (defun my/c-ret-indents ()
+    "RET breaks the line with indentation (and continues comments)."
+    (define-key c-mode-base-map (kbd "RET") #'c-context-line-break))
 
-
-  (defun c-mode-common-hook ()
+  (defun my/c-auto-hungry ()
+    "Auto-newline and hungry delete in C-like modes."
     (c-toggle-auto-hungry-state 1)))
 
 

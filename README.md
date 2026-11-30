@@ -89,7 +89,6 @@ the package automatically. If Emacs is already running:
 
 ```bash
 cargo install --locked --root ~/.local emacs-lsp-booster   # → ~/.local/bin
-brew uninstall rust                                        # can be removed afterwards
 ```
 
 lsp-mode must be built in plist mode (`LSP_USE_PLISTS=true` is set in
@@ -176,12 +175,11 @@ machine api.anthropic.com login apikey password <key>
 
 ## 12. Telegram (telega, `C-c m`) — optional
 
-Requires TDLib ≥ 1.8.66; the stable Homebrew version is older, so build
-from source (~30 minutes):
+Requires TDLib ≥ 1.8.66; the stable Homebrew version is older.
 
 ```bash
 brew install gperf openssl
-git clone https://github.com/tdlib/td.git ~/src/td && cd ~/src/td
+git clone https://github.com/tdlib/td.git ~/Code/libs/td && cd ~/Code/libs/td
 mkdir build && cd build
 cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$HOME/.local/tdlib \
   -DOPENSSL_ROOT_DIR=$(brew --prefix openssl) ..
