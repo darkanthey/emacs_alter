@@ -1,17 +1,25 @@
 # emacs_alter
 
-Emacs config for macOS (Apple Silicon): vertico/consult, lsp-mode
+Emacs config for macOS (Apple Silicon) and Linux: vertico/consult, lsp-mode
 (ty + ruff for Python, gopls for Go), magit, Claude Code.
 
 The config lives in `~/.config/emacs_alter`, while state (straight packages,
 eln-cache, history) lives in `~/.emacs.d`.
 
 Below is the full from-scratch setup, in order. Steps 1–4 are required,
-the rest are as needed.
+the rest are as needed. Steps 1 and 3 have separate macOS and Linux
+instructions; everything after that is the same on both, except where a
+step says otherwise. Linux specifics are collected in
+[Linux notes](#linux-notes).
 
 ---
 
 ## 1. Emacs and build tools
+
+You need a recent Emacs (30 or newer) built with native compilation and
+tree-sitter, plus a C compiler (for tree-sitter grammars and vterm).
+
+**macOS:**
 
 ```bash
 xcode-select --install          # C compiler: needed for tree-sitter and vterm
@@ -19,6 +27,17 @@ xcode-select --install          # C compiler: needed for tree-sitter and vterm
 brew tap d12frosted/emacs-plus
 brew install emacs-plus@32 --with-xwidgets
 ```
+
+**Linux (Ubuntu):**
+
+```bash
+sudo apt install build-essential git curl
+sudo snap install emacs --classic     # apt's Emacs is often too old (< 30)
+```
+
+Check with `emacs --version` (should be 30+). The snap is built with
+native compilation and tree-sitter; alternatively build Emacs from source
+with `--with-native-compilation --with-tree-sitter`.
 
 ## 2. Hook up the config
 
@@ -40,7 +59,9 @@ EOF
 Optionally set your email for Emacs via the `EMAIL` environment variable
 (used for `user-mail-address`).
 
-## 3. Homebrew packages
+## 3. System packages
+
+**macOS (Homebrew):**
 
 ```bash
 brew install ripgrep fd the_silver_searcher   # search: C-c r, C-c f, C-c a, dumb-jump
@@ -60,6 +81,26 @@ brew install --cask font-fantasque-sans-mono-nerd-font font-go-mono-nerd-font \
   font-inconsolata-lgc-nerd-font font-iosevka-nerd-font font-monofur-nerd-font \
   font-monoid-nerd-font font-mononoki-nerd-font
 ```
+
+**Linux (Ubuntu):**
+
+```bash
+sudo apt install ripgrep fd-find silversearcher-ag   # search
+sudo apt install cmake libtool-bin libvterm-dev      # vterm module (step 5)
+sudo apt install nodejs npm                          # JS/TS/CSS servers and prettier
+sudo apt install imagemagick libnotify-bin           # images; desktop notifications
+curl https://sh.rustup.rs -sSf | sh                  # Rust for emacs-lsp-booster (step 6)
+mkdir -p ~/.local/bin && ln -s "$(command -v fdfind)" ~/.local/bin/fd   # Ubuntu names it fdfind
+```
+
+Go and terraform on Ubuntu: install Go from
+[go.dev/dl](https://go.dev/dl/) (apt's version is usually old; see step 9),
+terraform from
+[HashiCorp's repo](https://developer.hashicorp.com/terraform/install).
+
+Fonts on Ubuntu: download the Nerd Fonts you want from
+[nerdfonts.com](https://www.nerdfonts.com/font-downloads) (at least
+**Hack**), unpack them into `~/.local/share/fonts`, then run `fc-cache -f`.
 
 ## 4. First launch
 
@@ -100,7 +141,7 @@ rebuild it (with Emacs closed):
 B=~/.emacs.d/straight/build
 for p in lsp-mode lsp-ui consult-lsp dap-mode lsp-treemacs lsp-docker; do rm -f $B/$p/*.elc; done
 rm -f ~/.emacs.d/eln-cache/*/{lsp-,dap-,consult-lsp}*.eln
-/Applications/Emacs.app/Contents/MacOS/Emacs --batch \
+emacs --batch \
   -l ~/.emacs.d/early-init.el -l ~/.emacs.d/init.el --eval \
   '(dolist (p (list "lsp-mode" "lsp-ui" "consult-lsp" "dap-mode" "lsp-treemacs" "lsp-docker"))
      (byte-recompile-directory (expand-file-name p "~/.emacs.d/straight/build/") 0 t))'
@@ -138,7 +179,7 @@ a Python buffer press `C-c u t` (= `uv add --dev ipython debugpy pytest`).
 ## 9. Go
 
 ```bash
-brew install go golangci-lint
+brew install go golangci-lint                       # Ubuntu: Go from go.dev/dl, golangci-lint via its install script
 go install golang.org/x/tools/gopls@latest
 go install github.com/fatih/gomodifytags@latest     # go-tag: C-c i i / C-c i r
 ```
@@ -201,3 +242,33 @@ git config --global mergetool.ediff.trustExitCode true
 ```
 
 `ediff.sh` launches a separate lightweight Emacs with `merge_init.el`.
+On macOS it uses `/Applications/Emacs.app`, on Linux `emacs` from `PATH`.
+
+---
+
+## Linux notes
+
+The config itself runs unchanged on Linux (examples use Ubuntu); the
+differences are:
+
+- **PATH.** `config/00_shell.el` prepends `~/.local/bin`,
+  `~/.local/share/go/bin`, `/opt/homebrew/bin` and `/usr/local/bin` to
+  Emacs's PATH. Missing dirs are harmless. If your tools live elsewhere
+  (e.g. `~/go/bin`, or `/usr/local/go/bin` for Go from go.dev), add them
+  to that list.
+- **Notifications** go through `notify-send` (package `libnotify-bin`)
+  instead of macOS Notification Center.
+- **Font size.** The frame font is `Hack Nerd Font 24` (in `early-init.el`,
+  mode line 18 in `init.el`), tuned for a Retina display. On a
+  standard-DPI screen lower it to ~12–14, or change it on the fly with
+  `C-c w`.
+- **Keys.** There is no Cmd key; everything uses `C-`/`M-` bindings, so
+  nothing changes. GNOME may grab some `M-<key>` or `C-M-<key>` combos —
+  free them in Settings → Keyboard if needed.
+- **vterm** builds against the system `libvterm` (step 5 works as is).
+  If the build fails, check that `libvterm-dev` is installed, or drop
+  `-DUSE_SYSTEM_LIBVTERM=yes` to use the bundled copy.
+- **Wayland** (Ubuntu's default session): the snap build is pgtk, so fonts
+  and HiDPI scaling work natively.
+- **xwidgets** (the embedded WebKit browser) is macOS-only in this setup;
+  nothing in the config depends on it.

@@ -1,5 +1,7 @@
 #!/bin/sh
-MYEMACSPATH="/Applications/Emacs.app/Contents/MacOS/"
+# macOS app bundle if present, otherwise `emacs` from PATH (Linux).
+MYEMACSPATH=""
+[ -x /Applications/Emacs.app/Contents/MacOS/Emacs ] && MYEMACSPATH="/Applications/Emacs.app/Contents/MacOS/"
 [ -z "$MYEMACSCLIENT" ] && MYEMACSCLIENT="emacs"
 # emacsclient won't work in git mergetool
 # $1=$LOCAL $2=$REMOTE $3=$BASE $4=$MERGED

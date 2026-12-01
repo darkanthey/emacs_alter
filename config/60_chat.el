@@ -5,9 +5,9 @@
 
 (use-package alert
   :defer
-  ;; macOS Notification Center via osascript, no extra tools needed
-  ;; ('toaster is a Windows-only backend).
-  :custom (alert-default-style 'osx-notifier))
+  ;; macOS: Notification Center via osascript, no extra tools needed.
+  ;; Linux: desktop notifications via notify-send (libnotify).
+  :custom (alert-default-style (if (eq system-type 'darwin) 'osx-notifier 'libnotify)))
 
 
 (use-package telega
