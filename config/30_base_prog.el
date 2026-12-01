@@ -78,6 +78,7 @@
   (lsp-enable-file-watchers nil)
   :hook ((python-base-mode . lsp)
          (go-ts-mode . lsp)
+         (rust-ts-mode . lsp)
          ;; *-base-mode: parents of both classic and tree-sitter modes
          ;; (treesit-auto opens js-ts-mode, typescript-ts-mode, css-ts-mode).
          (js-base-mode . lsp)
@@ -87,13 +88,15 @@
          (lsp-mode . lsp-diagnostics-modeline-mode)
          (lsp-managed-mode . my/lsp-format-on-save))
   :config
-  ;; Python (ruff) and Go (gopls): format + organize imports on save, only
-  ;; while a server manages the buffer, so saving never fails without one.
+  ;; Python (ruff) and Go (gopls): format + organize imports on save;
+  ;; Rust (rust-analyzer -> rustfmt): format only.  Only while a server
+  ;; manages the buffer, so saving never fails without one.
   (defun my/lsp-format-on-save ()
-    (when (derived-mode-p 'python-base-mode 'go-ts-mode)
+    (when (derived-mode-p 'python-base-mode 'go-ts-mode 'rust-ts-mode)
       (if lsp-managed-mode
           (progn (add-hook 'before-save-hook #'lsp-format-buffer t t)
-                 (add-hook 'before-save-hook #'lsp-organize-imports t t))
+                 (unless (derived-mode-p 'rust-ts-mode)
+                   (add-hook 'before-save-hook #'lsp-organize-imports t t)))
         (remove-hook 'before-save-hook #'lsp-format-buffer t)
         (remove-hook 'before-save-hook #'lsp-organize-imports t)))))
 

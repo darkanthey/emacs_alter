@@ -1,7 +1,7 @@
 # emacs_alter
 
 Emacs config for macOS (Apple Silicon) and Linux: vertico/consult, lsp-mode
-(ty + ruff for Python, gopls for Go), magit, Claude Code.
+(ty + ruff for Python, gopls for Go, rust-analyzer for Rust), magit, Claude Code.
 
 The config lives in `~/.config/emacs_alter`, while state (straight packages,
 eln-cache, history) lives in `~/.emacs.d`.
@@ -67,7 +67,7 @@ Optionally set your email for Emacs via the `EMAIL` environment variable
 brew install ripgrep fd the_silver_searcher   # search: C-c r, C-c f, C-c a, dumb-jump
 brew install cmake libvterm                   # building the vterm module (step 5)
 brew install node                             # JS/TS/CSS servers and prettier
-brew install rust                             # building emacs-lsp-booster (step 6)
+brew install rust                             # emacs-lsp-booster (step 6), Rust (step 10)
 brew install imagemagick                      # viewing images in Emacs
 brew install hashicorp/tap/terraform          # terraform-mode (no longer in homebrew-core)
 brew install go golangci-lint                 # Go (see step 9)
@@ -89,7 +89,7 @@ sudo apt install ripgrep fd-find silversearcher-ag   # search
 sudo apt install cmake libtool-bin libvterm-dev      # vterm module (step 5)
 sudo apt install nodejs npm                          # JS/TS/CSS servers and prettier
 sudo apt install imagemagick libnotify-bin           # images; desktop notifications
-curl https://sh.rustup.rs -sSf | sh                  # Rust for emacs-lsp-booster (step 6)
+curl https://sh.rustup.rs -sSf | sh                  # emacs-lsp-booster (step 6), Rust (step 10)
 mkdir -p ~/.local/bin && ln -s "$(command -v fdfind)" ~/.local/bin/fd   # Ubuntu names it fdfind
 ```
 
@@ -188,7 +188,34 @@ The directory where `go install` puts binaries (`go env GOBIN`, here
 `~/.local/share/go/bin`) is added to Emacs's PATH in `config/00_shell.el`;
 if yours differs, adjust it there.
 
-## 10. JS / TS / CSS
+## 10. Rust
+
+Uses the built-in `rust-ts-mode`, rust-analyzer via lsp-mode (with clippy
+diagnostics and rustfmt on save) and [cargo.el](https://github.com/kwrooijen/cargo.el)
+for cargo commands.
+
+**macOS** (`rust` from step 3 already includes cargo, rustfmt and clippy):
+
+```bash
+brew install rust-analyzer
+```
+
+**Linux (Ubuntu)** (rustup from step 3; installs into `~/.cargo/bin`,
+which the config adds to Emacs's PATH):
+
+```bash
+rustup component add rust-analyzer rust-src rustfmt clippy
+```
+
+The Rust tree-sitter grammar is offered on the first `.rs` file (step 7).
+
+Keys in Rust buffers: `C-c b n` test at point, `C-c b f` tests in file,
+`C-c b r` cargo run, `C-c i a` / `C-c i e` start/end of function; all
+cargo commands live under `C-c C-c` (`C-c C-c C-b` build, `C-c C-c C-t`
+test, `C-c C-c C-k` check, `C-c C-c C-a` add, …). LSP is under `C-c l`
+as in other languages.
+
+## 11. JS / TS / CSS
 
 ```bash
 npm i -g typescript typescript-language-server     # LSP for JS/TS
@@ -198,7 +225,7 @@ npm i -g prettier                                  # format on save (apheleia)
 
 ---
 
-## 11. Claude
+## 12. Claude
 
 **Claude Code** (`C-c c c` — start, `C-c c m` — menu):
 
@@ -214,7 +241,7 @@ from console.anthropic.com, as a line in `~/.authinfo`:
 machine api.anthropic.com login apikey password <key>
 ```
 
-## 12. Telegram (telega, `C-c m`) — optional
+## 13. Telegram (telega, `C-c m`) — optional
 
 Requires TDLib ≥ 1.8.66; the stable Homebrew version is older.
 
@@ -232,7 +259,7 @@ Installs into `~/.local/tdlib` without sudo; this path is set in
 
 Then run `M-x telega` in Emacs — it will offer to build `telega-server`.
 
-## 13. git mergetool via ediff
+## 14. git mergetool via ediff
 
 ```bash
 git config --global merge.tool ediff
@@ -252,8 +279,8 @@ The config itself runs unchanged on Linux (examples use Ubuntu); the
 differences are:
 
 - **PATH.** `config/00_shell.el` prepends `~/.local/bin`,
-  `~/.local/share/go/bin`, `/opt/homebrew/bin` and `/usr/local/bin` to
-  Emacs's PATH. Missing dirs are harmless. If your tools live elsewhere
+  `~/.local/share/go/bin`, `~/.cargo/bin`, `/opt/homebrew/bin` and
+  `/usr/local/bin` to Emacs's PATH. Missing dirs are harmless. If your tools live elsewhere
   (e.g. `~/go/bin`, or `/usr/local/go/bin` for Go from go.dev), add them
   to that list.
 - **Notifications** go through `notify-send` (package `libnotify-bin`)

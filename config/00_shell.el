@@ -7,7 +7,8 @@
 ;; nushell, so exec-path-from-shell is off).  Prepend our dirs so they win
 ;; over /usr/bin; `~' is expanded because subprocesses don't expand it.
 ;; ~/.local/share/go/bin is GOBIN: gopls, gomodifytags (`go install').
-(dolist (dir (reverse '("~/.local/bin" "~/.local/share/go/bin"
+;; ~/.cargo/bin: rustup toolchain (cargo, rust-analyzer) on Linux.
+(dolist (dir (reverse '("~/.local/bin" "~/.local/share/go/bin" "~/.cargo/bin"
                         "/opt/homebrew/bin" "/usr/local/bin")))
   (let ((dir (expand-file-name dir)))
     (setq exec-path (cons dir (delete dir exec-path)))
